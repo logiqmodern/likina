@@ -135,15 +135,57 @@ async function renderOrder(db: Database, msg: Message, cfg: EmailConfig): Promis
   return { ok: true, email: { subject: m.heading, html, text: studioEmailText(m) } };
 }
 
+/** Shipped (with the Econt number) / cancelled — to the customer, in the order language. */
+async function renderOrderUpdate(db: Database, msg: Message): Promise<RenderResult> {
+  if (!msg.orderId) return { ok: false, skip: "няма поръчка" };
+  const [o] = await db.select().from(orders).where(eq(orders.id, msg.orderId));
+  if (!o) return { ok: false, skip: "поръчката е изтрита" };
+  const bg = o.locale === "bg";
+  const shipped = msg.kind === "order_shipped";
+  const pickup = o.deliveryMethod === "pickup";
+  const heading = shipped
+    ? bg
+      ? pickup
+        ? `Поръчката Ви е готова за вземане (${o.number})`
+        : `Поръчката Ви е изпратена (${o.number})`
+      : pickup
+        ? `Your order is ready for pick-up (${o.number})`
+        : `Your order is on its way (${o.number})`
+    : bg
+      ? `Поръчката Ви е отказана (${o.number})`
+      : `Your order has been cancelled (${o.number})`;
+  const lines = [bg ? `Здравейте, ${o.customerName},` : `Hello ${o.customerName},`];
+  if (shipped && pickup) lines.push(bg ? "поръчката Ви е готова. Ще се свържем с Вас за удобен час." : "your order is ready. We will contact you to arrange a time.");
+  else if (shipped) {
+    lines.push(bg ? "изпратихме поръчката Ви с Еконт." : "we have shipped your order with Econt.");
+    if (o.econtShipmentNumber)
+      lines.push(
+        bg
+          ? `Номер на пратката: ${o.econtShipmentNumber} (проследяване на econt.com).`
+          : `Tracking number: ${o.econtShipmentNumber} (track it at econt.com).`,
+      );
+  } else
+    lines.push(
+      bg
+        ? "поръчката Ви е отказана. Ако сте платили с карта, сумата се възстановява по картата."
+        : "your order has been cancelled. If you paid by card, the amount is refunded to the card.",
+    );
+  lines.push(bg ? "Въпроси? Отговорете на този имейл или се обадете на +359 899 857 525." : "Questions? Reply to this e-mail or call +359 899 857 525.");
+  const m = { heading, lines, footer: bg ? "Ателие Ликина · likina.com" : "Likina atelier · likina.com" };
+  const html = await render(createElement(StudioEmail, { m }));
+  return { ok: true, email: { subject: heading, html, text: studioEmailText(m) } };
+}
+
 export async function renderMessage(db: Database, msg: Message, cfg: EmailConfig, now: Date): Promise<RenderResult> {
   void now;
   switch (msg.kind) {
     case "order_confirmed":
     case "seller_new_order":
       return renderOrder(db, msg, cfg);
-    case "order_payment_failed":
     case "order_shipped":
     case "order_cancelled":
+      return renderOrderUpdate(db, msg);
+    case "order_payment_failed":
     case "seller_payment_failed":
       return { ok: false, skip: "този вид имейл идва във v1.1" };
     case "seller_inquiry":

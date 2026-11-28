@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
+import { SuccessNotice } from "@/components/admin/common/page-parts";
 import { LinkTabs } from "@/components/admin/common/link-tabs";
 import { Pagination } from "@/components/admin/common/pagination";
 import { EmptyState, PageHeader } from "@/components/admin/forms";
@@ -58,7 +60,12 @@ export default function ArtworksPage({ searchParams }: { searchParams: SearchPar
     <>
       <PageHeader
         title="Творби"
-        description="Всички творби от стария сайт са тук. Редакцията (снимки, цена, „продадена“) идва в следващата стъпка."
+        description="Натисни творба, за да смениш снимки, цена, размер или да я маркираш като продадена."
+        actions={
+          <Link href="/admin/tvorbi/nova" className="btn btn-primary min-h-11">
+            + Нова творба
+          </Link>
+        }
       />
       <Suspense fallback={<PanelSkeleton rows={6} />}>
         <Artworks searchParams={searchParams} />
@@ -78,6 +85,7 @@ async function Artworks({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {one(sp.iztrita) === "1" ? <SuccessNotice>Творбата е изтрита.</SuccessNotice> : null}
       <LinkTabs
         label="Статус на творбите"
         tabs={Object.entries(STATUS_SLUGS).map(([slug, s]) => ({
@@ -99,7 +107,8 @@ async function Artworks({ searchParams }: { searchParams: SearchParams }) {
             const size = formatDimensions(a, "bg");
             return (
               <li key={a.id}>
-                <Panel className="flex h-full flex-col overflow-hidden">
+                <Link href={`/admin/tvorbi/${a.id}`} className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2">
+                <Panel className="flex h-full flex-col overflow-hidden transition hover:shadow-md">
                   <div className="relative aspect-square bg-[#F4EFE8]">
                     {a.coverMediaId ? (
                       <Image src={mediaSrc(a.coverMediaId)} alt="" fill sizes="(min-width: 1280px) 20vw, (min-width: 640px) 33vw, 50vw" className="object-contain" />
@@ -122,6 +131,7 @@ async function Artworks({ searchParams }: { searchParams: SearchParams }) {
                     </div>
                   </div>
                 </Panel>
+                </Link>
               </li>
             );
           })}

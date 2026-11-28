@@ -58,6 +58,11 @@ async function Settings() {
         </h3>
         <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <li>
+            <Link href="/admin/nastroyki/otzivi" className="btn btn-secondary min-h-11 w-full px-4 text-[15px] sm:w-auto">
+              Отзиви от клиенти
+            </Link>
+          </li>
+          <li>
             <Link href="/admin/nastroyki/potrebiteli" className="btn btn-secondary min-h-11 w-full px-4 text-[15px] sm:w-auto">
               Потребители и покани
             </Link>
