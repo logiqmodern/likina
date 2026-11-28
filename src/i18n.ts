@@ -27,6 +27,7 @@ const STATIC = {
   terms: { bg: "/obshti-usloviya", en: "/en/terms" },
   privacy: { bg: "/poveritelnost", en: "/en/privacy" },
   cookies: { bg: "/biskvitki", en: "/en/cookies" },
+  articles: { bg: "/statii", en: "/en/articles" },
 } as const;
 
 export type StaticPage = keyof typeof STATIC;
@@ -39,6 +40,7 @@ export const href = {
   },
   artwork: (lang: Lang, slug: string) => (lang === "bg" ? `/tvorba/${slug}` : `/en/artwork/${slug}`),
   artist: (lang: Lang, slug: string) => (lang === "bg" ? `/avtori/${slug}` : `/en/artists/${slug}`),
+  article: (lang: Lang, slug: string) => (lang === "bg" ? `/statii/${slug}` : `/en/articles/${slug}`),
   order: (lang: Lang, token: string) => (lang === "bg" ? `/porachka/${token}` : `/en/order/${token}`),
 };
 
@@ -55,10 +57,11 @@ const bg = {
     skip: "Към съдържанието",
     artists: "Автори",
     allArtworks: "Всички творби",
+    articles: "Статии",
   },
   footer: {
     shippingOnly: "Доставка само в България, с Еконт",
-    payments: "Плащане с карта (myPOS) или наложен платеж",
+    payments: "Плащане с карта или наложен платеж",
     legal: "Правна информация",
     seller: "Търговец",
     rights: "Всички права запазени.",
@@ -242,10 +245,11 @@ const en: Messages = {
     skip: "Skip to content",
     artists: "Artists",
     allArtworks: "All artworks",
+    articles: "Articles",
   },
   footer: {
     shippingOnly: "Shipping within Bulgaria only, with Econt",
-    payments: "Card payment (myPOS) or cash on delivery",
+    payments: "Card payment or cash on delivery",
     legal: "Legal",
     seller: "Seller",
     rights: "All rights reserved.",

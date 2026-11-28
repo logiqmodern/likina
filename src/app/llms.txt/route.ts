@@ -1,4 +1,5 @@
 import { absoluteUrl } from "@/components/site/seo";
+import { listArticles } from "@/content/articles";
 import { CATEGORY_COPY } from "@/content/categories";
 import { PAGES } from "@/content/pages";
 import { CONTACTS_DEFAULT } from "@/domain/contacts";
@@ -44,6 +45,12 @@ ${artists.map((a) => `- [${a.nameEn} (${a.nameBg})](${u(href.artist("en", a.slug
 ## Custom icons
 
 Icons are painted to order: [${u(href.page("en", "customIcon"))}](${u(href.page("en", "customIcon"))}). Price and timing by agreement.
+
+## Articles
+
+${listArticles()
+  .map((a) => `- [${a.en.title}](${u(href.article("en", a.en.slug))}) / [${a.bg.title}](${u(href.article("bg", a.bg.slug))}): ${a.en.description}`)
+  .join("\n")}
 
 ## Available works (${available.length})
 

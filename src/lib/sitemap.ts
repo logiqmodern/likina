@@ -1,3 +1,4 @@
+import { listArticles } from "@/content/articles";
 import { CATEGORY_SLUGS, href, LANGS, type Lang, type StaticPage } from "@/i18n";
 
 /*
@@ -12,7 +13,7 @@ export interface SitemapEntry {
   priority: number;
 }
 
-const PAGES: StaticPage[] = ["home", "gallery", "customIcon", "about", "contact", "faq", "shipping", "terms", "privacy", "cookies"];
+const PAGES: StaticPage[] = ["home", "gallery", "customIcon", "about", "articles", "contact", "faq", "shipping", "terms", "privacy", "cookies"];
 
 export function sitemapEntries(catalog: {
   artworks: Array<{ slug: string; slugEn: string; status: string; publishedAt: Date | null }>;
@@ -22,6 +23,12 @@ export function sitemapEntries(catalog: {
   return [
     ...PAGES.map((p) => ({ ...both((l) => href.page(l, p)), priority: p === "home" ? 1 : p === "gallery" ? 0.9 : 0.5 })),
     ...CATEGORY_SLUGS.map((c) => ({ ...both((l) => href.category(l, c.bg)), priority: 0.8 })),
+    ...listArticles().map((a) => ({
+      bg: href.article("bg", a.bg.slug),
+      en: href.article("en", a.en.slug),
+      lastModified: new Date(`${a.updatedAt ?? a.publishedAt}T00:00:00Z`),
+      priority: 0.6,
+    })),
     ...catalog.artists.map((a) => ({ bg: href.artist("bg", a.slug), en: href.artist("en", a.slugEn), priority: 0.6 })),
     ...catalog.artworks.map((a) => ({
       bg: href.artwork("bg", a.slug),

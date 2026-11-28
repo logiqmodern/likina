@@ -60,6 +60,9 @@ function NavLinks({ lang, withCategories = false, className = "nav-link" }: { la
       <Link href={href.page(lang, "about")} className={className}>
         {t.about}
       </Link>
+      <Link href={href.page(lang, "articles")} className={className}>
+        {t.articles}
+      </Link>
       <Link href={href.page(lang, "contact")} className={className}>
         {t.contact}
       </Link>

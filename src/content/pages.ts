@@ -13,7 +13,7 @@ export interface PageCopy {
   html: string;
 }
 
-type CopyPages = Exclude<StaticPage, "home" | "gallery" | "cart" | "checkout">;
+type CopyPages = Exclude<StaticPage, "home" | "gallery" | "cart" | "checkout" | "articles">;
 
 const LEGAL_DRAFT = {
   bg: '<p class="todo-chip">TODO-CLIENT: чернова — да се прегледа от юрист преди старта</p>',

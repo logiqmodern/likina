@@ -169,3 +169,22 @@ export function faqPage(html: string) {
     mainEntity: pairs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
 }
+
+/** An article (BlogPosting) published by the atelier. */
+export function blogPosting(p: { title: string; description: string; path: string; lang: Lang; publishedAt: string; updatedAt?: string; altPath: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: p.title,
+    description: p.description,
+    url: absoluteUrl(p.path),
+    mainEntityOfPage: absoluteUrl(p.path),
+    inLanguage: p.lang === "bg" ? "bg-BG" : "en",
+    datePublished: p.publishedAt,
+    dateModified: p.updatedAt ?? p.publishedAt,
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    image: absoluteUrl("/og"),
+    workTranslation: { "@type": "BlogPosting", url: absoluteUrl(p.altPath) },
+  };
+}
